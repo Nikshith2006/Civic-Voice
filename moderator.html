@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moderator Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+    :root {
+        --primary-color: #4ECDC4;
+        --primary-light: #8DE0E0;
+        --primary-dark: #2F9C9F;
+        --secondary-color: #2D3A4B;
+        --background-color: #FBFBFB;
+        --card-bg: rgba(255, 255, 255, 0.8);
+        --card-border: rgba(255, 255, 255, 0.9);
+        --text-color: var(--secondary-color);
+        --placeholder-color: rgba(45, 58, 75, 0.6);
+        --shadow-color: rgba(0, 0, 0, 0.1);
+    }
+    body {
+        font-family: 'Poppins', sans-serif;
+        margin: 20px;
+        background: var(--background-color);
+        color: var(--text-color);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+    }
+    .container {
+        max-width: 800px;
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+    h1, h2 {
+        color: var(--primary-dark);
+        font-weight: 700;
+        text-align: center;
+    }
+    .card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 8px 30px var(--shadow-color);
+        margin-bottom: 30px;
+    }
+    .issue-box {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 12px;
+        border: 1px solid #e2eded;
+        text-align: left;
+    }
+    .issue-box img {
+        margin-top: 12px;
+        border-radius: 10px;
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+    button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin: 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        background: linear-gradient(135deg, #4ECDC4 0%, #2F9C9F 100%);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    button.reject {
+        background: linear-gradient(135deg, #FF6B6B 0%, #E63946 100%);
+    }
+    button.secondary {
+        background: linear-gradient(135deg, #6C7A89 0%, #2D3A4B 100%);
+    }
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    #location-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+    #location-controls input {
+        flex-grow: 1;
+        padding: 12px;
+        border: 1px solid #d7e3e3;
+        background: white;
+        border-radius: 8px;
+        color: var(--text-color);
+        font-family: 'Poppins', sans-serif;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Moderator Dashboard</h1>
+    <div class="card">
+        <h2>Filter by Mandal</h2>
+        <div id="location-controls">
+            <input type="text" id="location" placeholder="Enter or detect Mandal">
+            <button type="button" onclick="getLocation()"><i class="fas fa-map-marker-alt"></i> Detect</button>
+            <button type="button" onclick="loadIssues(false)"><i class="fas fa-filter"></i> Filter</button>
+            <button type="button" class="secondary" onclick="loadIssues(true)"><i class="fas fa-list"></i> Show All</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Pending Issues</h2>
+        <div id="pendingIssues">
+            <p style="color: var(--placeholder-color); text-align: center;">Loading pending issues...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:3000';
+    let showAllMode = true;
+
+    function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str ?? '';
+        return div.innerHTML;
+    }
+
+    function getLocation() {
+        if (!navigator.geolocation) {
+            alert("Geolocation is not supported by this browser.");
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(async (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+                const data = await res.json();
+                const mandal = data.address.state_district ||
+                               data.address.county ||
+                               data.address.suburb ||
+                               data.address.village ||
+                               data.address.town ||
+                               data.address.city || "";
+                document.getElementById("location").value = mandal;
+                loadIssues(false);
+            } catch (err) {
+                alert("Unable to detect Mandal properly.");
+            }
+        }, () => {
+            alert("Location access denied. Please enter Mandal manually or click Show All.");
+        });
+    }
+
+    async function loadIssues(showAll = showAllMode) {
+        showAllMode = showAll;
+        const container = document.getElementById('pendingIssues');
+        const filterText = document.getElementById('location').value.trim().toLowerCase();
+
+        try {
+            const res = await fetch(`${API_URL}/api/issues/pending`);
+            const issues = await res.json();
+            container.innerHTML = "";
+
+            const filteredIssues = (showAll || !filterText)
+                ? issues
+                : issues.filter(issue => (issue.location || '').toLowerCase().includes(filterText));
+
+            if (filteredIssues.length === 0) {
+                container.innerHTML = "<p style='color: var(--placeholder-color); text-align: center;'>No pending issues found.</p>";
+                return;
+            }
+
+            filteredIssues.forEach(issue => {
+                const div = document.createElement("div");
+                div.classList.add("issue-box");
+                div.innerHTML = `
+                    <p><b>Reported by:</b> ${escapeHTML(issue.username)}</p>
+                    <p><b>Description:</b> ${escapeHTML(issue.description)}</p>
+                    <p><b>Location:</b> ${escapeHTML(issue.location)}</p>
+                    <p><b>Category:</b> ${escapeHTML(issue.category)}</p>
+                    ${issue.photo ? `<img src="${API_URL}${escapeHTML(issue.photo)}" alt="Issue Photo">` : ""}
+                    <br>
+                    <button class="approve" onclick="approveIssue(${Number(issue.id)})">Approve</button>
+                    <button class="reject" onclick="rejectIssue(${Number(issue.id)})">Reject</button>
+                `;
+                container.appendChild(div);
+            });
+        } catch (err) {
+            container.innerHTML = "<p style='color: red; text-align: center;'>Cannot load issues. Make sure backend is running.</p>";
+        }
+    }
+
+    async function approveIssue(id) {
+        try {
+            const res = await fetch(`${API_URL}/api/approve/${id}`, { method: 'POST' });
+            const data = await res.json();
+            alert(res.ok ? data.message : (data.error || "Failed to approve issue."));
+            if (res.ok) loadIssues();
+        } catch (err) {
+            alert("Cannot approve issue.");
+        }
+    }
+
+    async function rejectIssue(id) {
+        try {
+            const res = await fetch(`${API_URL}/api/reject/${id}`, { method: 'POST' });
+            const data = await res.json();
+            alert(res.ok ? data.message : (data.error || "Failed to reject issue."));
+            if (res.ok) loadIssues();
+        } catch (err) {
+            alert("Cannot reject issue.");
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => loadIssues(true));
+</script>
+</body>
+</html>

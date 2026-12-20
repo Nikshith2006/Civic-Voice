@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Civic Voice</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+    :root {
+        --primary-color: #4ECDC4;
+        --primary-light: #8DE0E0;
+        --primary-dark: #2F9C9F;
+        --secondary-color: #2D3A4B;
+        --background-color: #FBFBFB;
+        --card-bg: rgba(255, 255, 255, 0.7);
+        --card-border: rgba(255, 255, 255, 0.8);
+        --text-color: var(--secondary-color);
+        --placeholder-color: rgba(45, 58, 75, 0.6);
+        --shadow-color: rgba(0, 0, 0, 0.1);
+    }
+    body {
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        padding: 0;
+        background: var(--background-color);
+        color: var(--text-color);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+    .header {
+        width: 100%;
+        background: linear-gradient(rgba(78, 205, 196, 0.85), rgba(47, 156, 159, 0.85)),
+                    url('https://images.unsplash.com/photo-1517457210740-16279c6d36e8?q=80&w=2940&auto=format&fit=crop') no-repeat center center/cover;
+        color: white;
+        padding: 60px 20px;
+        text-align: center;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        margin-bottom: 30px;
+    }
+    .header h1 {
+        font-size: 3.5rem;
+        margin: 0;
+        font-weight: 700;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .header p {
+        font-size: 1.3rem;
+        margin: 10px 0 0;
+        font-weight: 400;
+    }
+    .container {
+        max-width: 800px;
+        width: 100%;
+        padding: 0 20px 40px;
+        box-sizing: border-box;
+    }
+    h2 {
+        color: var(--primary-dark);
+        font-weight: 700;
+        text-align: center;
+        margin-top: 0;
+    }
+    .card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--card-border);
+        box-shadow: 0 8px 30px var(--shadow-color);
+        margin-bottom: 30px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    button {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        margin: 8px;
+        border-radius: 50px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+    form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="file"], select {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #d7e3e3;
+        padding: 12px;
+        border-radius: 8px;
+        margin: 8px 0;
+        width: 100%;
+        max-width: 400px;
+        box-sizing: border-box;
+        color: var(--text-color);
+        font-family: 'Poppins', sans-serif;
+    }
+    input:focus, select:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.3);
+        background: white;
+    }
+    .location-btn-container {
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    #camera, #photoPreview, #categoryImage {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 12px;
+        margin-top: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .issue-box {
+        text-align: left;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        padding: 20px;
+        border: 1px solid #e2eded;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+    .issue-box img {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 12px;
+        margin-top: 12px;
+        display: block;
+    }
+    .voting-controls {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .page {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .page.active {
+        display: flex;
+    }
+    .loading-spinner {
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid #fff;
+        border-radius: 50%;
+        width: 16px;
+        height: 16px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Civic Voice</h1>
+    <p>Empowering communities through action</p>
+</div>
+
+<div class="container">
+    <!-- Registration Page -->
+    <div id="registrationPage" class="page">
+        <div class="card">
+            <h2>Join the Movement</h2>
+            <p>Please register to get started.</p>
+            <form id="registrationForm" onsubmit="event.preventDefault(); registerUser();">
+                <input type="text" id="usernameInput" placeholder="Enter your username" required>
+                <input type="email" id="emailInput" placeholder="Enter your email" required>
+                <input type="tel" id="phoneInput" placeholder="Enter your phone number" required>
+                <button id="registerBtn" type="submit"><i class="fas fa-user-plus"></i> Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="mainAppPage" class="page">
+        <div class="card">
+            <h2>Welcome, <span id="userNameDisplay">User</span>!</h2>
+            <p>Report local civic issues like potholes, garbage dumps, water leaks, and streetlight outages directly to moderators.</p>
+            <div class="landing-options">
+                <button onclick="showPage('submitIssuePage')"><i class="fas fa-exclamation-circle"></i> Report an Issue</button>
+                <button onclick="showPage('issuesFeedPage')"><i class="fas fa-stream"></i> View Issue Feed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Issue Page -->
+    <div id="submitIssuePage" class="page">
+        <button class="back-button" onclick="showPage('mainAppPage')"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="card">
+            <h2>Report a Civic Issue</h2>
+            <form id="issueForm">
+                <input type="text" id="description" placeholder="Describe the issue" required>
+
+                <div class="location-btn-container">
+                    <input type="text" id="location" placeholder="Your Mandal / Area" required>
+                    <button type="button" onclick="getLocation()"><i class="fas fa-map-marker-alt"></i> Detect</button>
+                </div>
+
+                <select id="category" onchange="updateCategoryImage()" required>
+                    <option value="">Select Category</option>
+                    <option value="Road">Road</option>
+                    <option value="Garbage">Garbage</option>
+                    <option value="Water">Water</option>
+                    <option value="Electricity">Electricity</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <input type="text" id="otherCategoryInput" placeholder="Enter custom category" style="display:none;">
+
+                <video id="camera" autoplay playsinline></video>
+                <button type="button" onclick="capturePhoto()"><i class="fas fa-camera"></i> Capture Photo</button>
+                <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)">
+
+                <canvas id="photoCanvas" style="display:none;"></canvas>
+                <img id="photoPreview" style="display:none;" alt="Photo Preview">
+                <img id="categoryImage" style="display:none;" alt="Category Preview">
+
+                <button type="submit" id="submitBtn"><i class="fas fa-upload"></i> Submit Issue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Approved Issues Feed -->
+    <div id="issuesFeedPage" class="page">
+        <button class="back-button" onclick="showPage('mainAppPage')"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="card">
+            <h2>Approved Issues Feed</h2>
+            <div id="issuesFeed"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:3000';
+    let currentUser = null;
+    let currentUsername = "";
+    let selectedBlob = null;
+
+    const form = document.getElementById('issueForm');
+    const feed = document.getElementById('issuesFeed');
+    const photoPreview = document.getElementById('photoPreview');
+    const video = document.getElementById('camera');
+    const canvas = document.getElementById('photoCanvas');
+    const categoryImage = document.getElementById('categoryImage');
+    const categorySelect = document.getElementById('category');
+    const otherCategoryInput = document.getElementById('otherCategoryInput');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const pages = {
+        registrationPage: document.getElementById('registrationPage'),
+        mainAppPage: document.getElementById('mainAppPage'),
+        submitIssuePage: document.getElementById('submitIssuePage'),
+        issuesFeedPage: document.getElementById('issuesFeedPage')
+    };
+
+    const categoryImages = {
+        "Garbage": "https://images.unsplash.com/photo-1579589710321-c0b784e55e42?q=80&w=2940&auto=format&fit=crop",
+        "Road": "https://images.unsplash.com/photo-1596708688849-094183d21b76?q=80&w=2940&auto=format&fit=crop",
+        "Water": "https://images.unsplash.com/photo-1628178652410-b302c31e285a?q=80&w=2940&auto=format&fit=crop",
+        "Electricity": "https://images.unsplash.com/photo-1549247712-4f36c4b28328?q=80&w=2940&auto=format&fit=crop"
+    };
+
+    function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str ?? '';
+        return div.innerHTML;
+    }
+
+    function showPage(pageId) {
+        Object.values(pages).forEach(p => p.classList.remove('active'));
+        pages[pageId].classList.add('active');
+        if (pageId === 'issuesFeedPage') {
+            loadApprovedIssues();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        showPage('registrationPage');
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => { video.srcObject = stream; })
+                .catch(() => { video.style.display = 'none'; });
+        } else {
+            video.style.display = 'none';
+        }
+    });
+
+    function updateCategoryImage() {
+        const category = categorySelect.value;
+        if (category === "Other") {
+            otherCategoryInput.style.display = 'block';
+            otherCategoryInput.required = true;
+            categoryImage.style.display = 'none';
+        } else {
+            otherCategoryInput.style.display = 'none';
+            otherCategoryInput.required = false;
+            if (categoryImages[category]) {
+                categoryImage.src = categoryImages[category];
+                categoryImage.style.display = "block";
+            } else {
+                categoryImage.style.display = "none";
+            }
+        }
+    }
+
+    async function registerUser() {
+        const username = document.getElementById('usernameInput').value.trim();
+        const email = document.getElementById('emailInput').value.trim();
+        const phone = document.getElementById('phoneInput').value.trim();
+
+        if (!username || !email || !phone) {
+            alert("All fields are required for registration.");
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/api/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, phone })
+            });
+            const result = await response.json();
+            if (response.ok) {
+                currentUser = result.userId;
+                currentUsername = username;
+                document.getElementById('userNameDisplay').textContent = username;
+                showPage('mainAppPage');
+            } else {
+                alert(result.error || "Registration failed.");
+            }
+        } catch (err) {
+            alert("Registration failed. Make sure the backend is running.");
+        }
+    }
+
+    function capturePhoto() {
+        if (!video.videoWidth) {
+            alert("Camera is unavailable. Please upload an image file instead.");
+            return;
+        }
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        canvas.toBlob(blob => {
+            selectedBlob = blob;
+            photoPreview.src = URL.createObjectURL(blob);
+            photoPreview.style.display = "block";
+        }, 'image/png');
+    }
+
+    function handleFileUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        selectedBlob = file;
+        photoPreview.src = URL.createObjectURL(file);
+        photoPreview.style.display = "block";
+    }
+
+    function getLocation() {
+        if (!navigator.geolocation) {
+            alert("Geolocation is not supported by this browser.");
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(async (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+                const data = await res.json();
+                const mandal = data.address.state_district ||
+                               data.address.county ||
+                               data.address.suburb ||
+                               data.address.village ||
+                               data.address.town ||
+                               data.address.city || "Unknown";
+                document.getElementById('location').value = mandal;
+            } catch (err) {
+                alert("Unable to detect location. Please enter it manually.");
+            }
+        }, () => {
+            alert("Location access denied or unavailable. Please allow location permissions or enter manually.");
+        });
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!currentUser) {
+            alert("Please register first before submitting an issue.");
+            return;
+        }
+
+        const description = document.getElementById('description').value.trim();
+        const location = document.getElementById('location').value.trim();
+        const category = categorySelect.value;
+        const finalCategory = category === 'Other' ? otherCategoryInput.value.trim() : category;
+
+        if (!selectedBlob) {
+            alert("Please capture or upload a photo before submitting.");
+            return;
+        }
+
+        submitBtn.innerHTML = 'Submitting... <span class="loading-spinner"></span>';
+        submitBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('description', description);
+        formData.append('location', location);
+        formData.append('category', finalCategory);
+        formData.append('username', currentUsername);
+        formData.append('image', selectedBlob, 'photo.png');
+
+        try {
+            const response = await fetch(`${API_URL}/api/issue`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            if (response.ok) {
+                alert(result.message);
+                form.reset();
+                selectedBlob = null;
+                photoPreview.style.display = "none";
+                photoPreview.removeAttribute('src');
+                categoryImage.style.display = "none";
+                otherCategoryInput.style.display = "none";
+                showPage('mainAppPage');
+            } else {
+                alert(result.error || "Failed to submit issue.");
+            }
+        } catch (err) {
+            alert("Failed to submit issue. Make sure the backend is running.");
+        } finally {
+            submitBtn.innerHTML = '<i class="fas fa-upload"></i> Submit Issue';
+            submitBtn.disabled = false;
+        }
+    });
+
+    async function loadApprovedIssues() {
+        feed.innerHTML = '';
+        try {
+            const response = await fetch(`${API_URL}/api/issues/approved`);
+            const issues = await response.json();
+
+            issues.sort((a, b) => (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes));
+
+            if (issues.length === 0) {
+                feed.innerHTML = "<p style='text-align: center; color: var(--placeholder-color);'>No approved issues yet.</p>";
+                return;
+            }
+
+            issues.forEach(issue => {
+                const imgHTML = issue.photo ? `<img src="${API_URL}${escapeHTML(issue.photo)}" alt="Issue Photo">` : '';
+                feed.innerHTML += `
+                    <div class="issue-box">
+                        <p><b>Username:</b> ${escapeHTML(issue.username)}</p>
+                        <p><b>Location:</b> ${escapeHTML(issue.location)}</p>
+                        <p><b>Category:</b> ${escapeHTML(issue.category)}</p>
+                        <p><b>Description:</b> ${escapeHTML(issue.description)}</p>
+                        ${imgHTML}
+                        <div class="voting-controls">
+                            <button onclick="vote(${Number(issue.id)}, 'upvote')">Upvote (${Number(issue.upvotes)})</button>
+                            <button onclick="vote(${Number(issue.id)}, 'downvote')">Downvote (${Number(issue.downvotes)})</button>
+                        </div>
+                    </div>`;
+            });
+        } catch (err) {
+            feed.innerHTML = "<p style='text-align: center; color: red;'>Failed to load issues. Please check the server.</p>";
+        }
+    }
+
+    async function vote(issueId, voteType) {
+        if (!currentUser) {
+            alert("Please register to vote.");
+            return;
+        }
+        try {
+            const response = await fetch(`${API_URL}/api/vote/${issueId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ voteType, userId: currentUser })
+            });
+            const result = await response.json();
+            alert(result.message);
+            if (response.ok) {
+                loadApprovedIssues();
+            }
+        } catch (err) {
+            alert("Failed to vote. Please check your connection.");
+        }
+    }
+</script>
+</body>
+</html>
